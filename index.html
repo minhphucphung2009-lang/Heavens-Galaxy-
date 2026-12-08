@@ -3,261 +3,243 @@
 <html lang="vi">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>Heaven's Legacy</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Heaven's Legacy 0.2</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#101522;color:white;font-family:Arial,sans-serif;text-align:center}
-header{padding:16px;background:#192438;border-bottom:2px solid #b28b45}
-h1{color:#f3cf79;margin:5px;font-size:25px}
-.sub{color:#aebbd0;font-size:12px}
-.stats{display:flex;justify-content:space-around;padding:12px 4px;font-size:13px}
-.stat{background:#202d42;padding:9px;border-radius:9px}
-canvas{width:100%;max-width:600px;display:block;margin:auto;background:#17283a;touch-action:none}
-.controls{max-width:360px;margin:12px auto;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-button{background:#293d59;color:white;border:1px solid #647b9d;border-radius:10px;padding:13px;font-size:15px;font-weight:bold}
-button:active{background:#a87835}
-.actions{display:flex;gap:8px;justify-content:center;padding:5px}
-.actions button{flex:1;max-width:180px}
-#message{padding:12px;color:#f3cf79;font-size:14px}
+body{margin:0;background:#101522;color:white;font-family:monospace;overflow:hidden;touch-action:none}
+button{font-family:monospace;color:white;background:#263954;border:2px solid #6684a8;border-radius:10px;padding:12px;font-weight:bold}
+button:active{background:#5278a9}
+#app{width:100vw;height:100dvh;display:flex;flex-direction:column}
+header{padding:9px;text-align:center;background:#17243b;border-bottom:2px solid #526c91}
+header b{color:#ffe28a;font-size:18px}
+#stats{display:flex;justify-content:space-around;font-size:12px;padding:7px;background:#202d43}
+#game{flex:1;position:relative;min-height:0}
+canvas{width:100%;height:100%;display:block;image-rendering:pixelated}
+#hud{position:absolute;top:8px;left:8px;right:8px;pointer-events:none;font-size:12px;text-shadow:2px 2px #000}
+.bar{height:9px;background:#333;margin:4px 0 7px;border:1px solid #aaa;border-radius:5px;overflow:hidden}
+.fill{height:100%;width:100%;background:#e34e58}
+#xpfill{background:#f3ce54}
+#controls{position:absolute;bottom:12px;left:12px;right:12px;display:flex;justify-content:space-between;align-items:end;pointer-events:none}
+#stick{width:116px;height:116px;border-radius:50%;background:#ffffff24;border:2px solid #ffffff77;position:relative;pointer-events:auto;touch-action:none}
+#knob{width:46px;height:46px;background:#b8d7ff99;border:2px solid white;border-radius:50%;position:absolute;left:33px;top:33px}
+#actions{display:flex;gap:9px;align-items:end;pointer-events:auto}
+.action{width:65px;height:65px;border-radius:50%;background:#304e76;font-size:12px}
+#skill{background:#713e9c}
+#attack{background:#9c443e;width:75px;height:75px}
+#message{position:absolute;top:45%;left:10%;width:80%;text-align:center;color:#ffe58b;font-size:18px;text-shadow:2px 2px #000;pointer-events:none}
+#menu{position:absolute;inset:0;background:#101522f5;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:15px;overflow:auto}
+#menu h1{color:#ffdc83;text-align:center;font-size:25px}
+#heroes{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;max-width:360px}
+.hero{min-height:110px;background:#263954;border:2px solid #6a83a5;border-radius:12px;padding:10px;text-align:center}
+.hero .emoji{font-size:30px}
+#menu p{text-align:center;line-height:1.6}
+#menu button{margin:5px}
+#zonebar{display:flex;justify-content:center;gap:5px;padding:5px;background:#17243b}
+#zonebar button{font-size:11px;padding:7px}
+#upgrade{position:absolute;inset:0;background:#101522ed;z-index:4;display:none;align-items:center;justify-content:center;flex-direction:column;text-align:center;padding:20px}
+#upgrade button{width:90%;max-width:300px;margin:7px}
+.small{font-size:11px;color:#bdcce0}
 </style>
 </head>
 <body>
-<header>
+<div id="app">
+<header><b>⚔ HEAVEN'S LEGACY</b> <span class="small">VERSION 0.2</span></header>
+<div id="stats">
+<span id="lv">Cấp 1</span><span id="gold">💰 0</span>
+<span id="zone">🌲 Rừng Ma Thú</span>
+</div>
+<div id="game">
+<canvas id="c"></canvas>
+<div id="hud">
+<div id="hptext">❤️ HP 100/100</div><div class="bar"><div class="fill" id="hpfill"></div></div>
+<div id="xptext">⭐ EXP 0/30</div><div class="bar"><div class="fill" id="xpfill"></div></div>
+<div id="enemytext"></div>
+</div>
+<div id="message"></div>
+<div id="controls">
+<div id="stick"><div id="knob"></div></div>
+<div id="actions">
+<button class="action" id="skill">✨<br>KỸ NĂNG</button>
+<button class="action" id="attack">⚔️<br>ĐÁNH</button>
+</div>
+</div>
+<div id="menu">
 <h1>⚔ HEAVEN'S LEGACY</h1>
-<div class="sub">THE LOST RELIC · VERSION 0.1</div>
-</header>
-
-<div class="stats">
-<div class="stat">❤️ HP<br><b id="hp">100</b></div>
-<div class="stat">⚔ ATK<br><b id="atk">10</b></div>
-<div class="stat">🌊 WAVE<br><b id="wave">1</b></div>
-<div class="stat">💎 RELIC<br><b id="gold">0</b></div>
+<p>Chọn anh hùng để bắt đầu hành trình!</p>
+<div id="heroes">
+<button class="hero" data-hero="0"><div class="emoji">⚔️</div><b>KIẾM SĨ</b><p class="small">Cân bằng · Chém mạnh</p></button>
+<button class="hero" data-hero="1"><div class="emoji">🔮</div><b>PHÁP SƯ</b><p class="small">Phép thuật · Đánh diện rộng</p></button>
+<button class="hero" data-hero="2"><div class="emoji">🏹</div><b>CUNG THỦ</b><p class="small">Tầm xa · Tốc độ cao</p></button>
+<button class="hero" data-hero="3"><div class="emoji">🛡️</div><b>HIỆP SĨ</b><p class="small">Trâu bò · Phòng thủ</p></button>
 </div>
-
-<canvas id="game" width="600" height="430"></canvas>
-
-<div id="message">Hãy bảo vệ Thánh Địa!</div>
-
-<div class="controls">
-<div></div><button data-move="up">⬆️</button><div></div>
-<button data-move="left">⬅️</button>
-<button data-move="down">⬇️</button>
-<button data-move="right">➡️</button>
+<p class="small">Tiến lên, tiêu diệt quái vật và trở thành huyền thoại!</p>
+<button id="start">BẮT ĐẦU PHIÊU LƯU</button>
 </div>
-
-<div class="actions">
-<button id="skill">✨ KỸ NĂNG</button>
-<button id="merge">🔮 HỢP NHẤT</button>
+<div id="upgrade">
+<h2>⭐ LÊN CẤP!</h2><p>Chọn một chỉ số để nâng cấp</p>
+<button data-up="atk">⚔️ Tăng 5 sát thương</button>
+<button data-up="hp">❤️ Tăng 25 HP tối đa</button>
+<button data-up="speed">👟 Tăng tốc độ di chuyển</button>
 </div>
-<div class="actions">
-<button id="upgrade">⚔ NÂNG CẤP</button>
-<button id="start">▶ BẮT ĐẦU</button>
 </div>
-
+<div id="zonebar">
+<button data-zone="0">🌲 Rừng</button>
+<button data-zone="1">❄️ Hang Băng</button>
+<button data-zone="2">🌑 Vực Tối</button>
+<button id="boss">👹 Gọi Boss</button>
+</div>
+</div>
 <script>
-const canvas=document.getElementById("game");
-const ctx=canvas.getContext("2d");
+const canvas=document.getElementById("c"),ctx=canvas.getContext("2d");
+let W=0,H=0;
+function resize(){let r=canvas.getBoundingClientRect();W=canvas.width=Math.floor(r.width);H=canvas.height=Math.floor(r.height)}
+window.addEventListener("resize",resize);resize();
+
+const heroes=[
+{name:"Kiếm Sĩ",emoji:"⚔️",hp:120,atk:12,speed:2.7,color:"#f4c45b"},
+{name:"Pháp Sư",emoji:"🔮",hp:85,atk:17,speed:2.5,color:"#b68aff"},
+{name:"Cung Thủ",emoji:"🏹",hp:95,atk:13,speed:3.2,color:"#7cdb9b"},
+{name:"Hiệp Sĩ",emoji:"🛡️",hp:165,atk:9,speed:2.2,color:"#85b9e9"}
+];
+const zones=[
+{name:"Rừng Ma Thú",bg:"#244d39",enemy:"👾",boss:"🐉"},
+{name:"Hang Băng",bg:"#31566b",enemy:"❄️",boss:"🐲"},
+{name:"Vực Hắc Ám",bg:"#382c50",enemy:"👻",boss:"💀"}
+];
+let hero=null,player=null,enemies=[],particles=[],zone=0,gold=0,level=1,xp=0,need=30;
+let running=false,attackTimer=0,skillTimer=0,spawnTimer=0,bossAlive=false;
+let keys={x:0,y:0},joystick=false,joyId=null,last=0;
 const $=id=>document.getElementById(id);
-
-let hero={x:300,y:290,hp:100,atk:10};
-let monsters=[],relics=[];
-let gold=0,shards=0,wave=1;
-let running=false,gameOver=false;
-let move={up:false,down:false,left:false,right:false};
-let spawn=0,attack=0,skillTime=0;
-let base=100,kills=0;
-
-function message(t){$("message").textContent=t}
+function save(){
+if(!player)return;
+localStorage.setItem("heavensLegacy02",JSON.stringify({hero:player.heroIndex,level,xp,need,gold,zone,atk:player.atk,hpMax:player.hpMax,speed:player.speed,hp:player.hp}));
+}
+function load(){
+try{return JSON.parse(localStorage.getItem("heavensLegacy02"))}catch(e){return null}
+}
+function startGame(index,data){
+hero=heroes[index];player={x:W/2,y:H/2,r:13,heroIndex:index,atk:hero.atk,hpMax:hero.hp,hp:hero.hp,speed:hero.speed};
+level=1;xp=0;need=30;gold=0;zone=0;
+if(data && data.hero===index){level=data.level||1;xp=data.xp||0;need=data.need||30;gold=data.gold||0;zone=data.zone||0;player.atk=data.atk||hero.atk;player.hpMax=data.hpMax||hero.hp;player.hp=data.hp||player.hpMax;player.speed=data.speed||hero.speed}
+enemies=[];particles=[];bossAlive=false;
+$("menu").style.display="none";running=true;last=performance.now();spawnTimer=0;updateUI();save();
+}
+let selected=0;
+document.querySelectorAll(".hero").forEach(b=>b.onclick=()=>{
+selected=Number(b.dataset.hero);
+document.querySelectorAll(".hero").forEach(x=>x.style.borderColor="#6a83a5");
+b.style.borderColor="#ffe28a";
+});
+$("start").onclick=()=>startGame(selected,load());
 function updateUI(){
-$("hp").textContent=Math.ceil(hero.hp);
-$("atk").textContent=hero.atk;
-$("wave").textContent=wave;
-$("gold").textContent=gold;
-$("merge").textContent="🔮 HỢP NHẤT ("+shards+"/3)";
+$("lv").textContent="⭐ Cấp "+level;
+$("gold").textContent="💰 "+gold;
+$("zone").textContent=zones[zone].name;
+$("hptext").textContent="❤️ HP "+Math.ceil(player.hp)+"/"+player.hpMax;
+$("hpfill").style.width=Math.max(0,player.hp/player.hpMax*100)+"%";
+$("xptext").textContent="⭐ EXP "+xp+"/"+need;
+$("xpfill").style.width=xp/need*100+"%";
 }
-function start(){
-hero={x:300,y:290,hp:100,atk:10};
-monsters=[];relics=[];
-gold=0;shards=0;wave=1;base=100;kills=0;
-spawn=0;attack=0;skillTime=0;
-gameOver=false;running=true;
-message("Cuộc chiến bắt đầu!");
-updateUI();
+function spawn(boss=false){
+let a=Math.random()*Math.PI*2,d=Math.max(W,H)*.65;
+let e={x:W/2+Math.cos(a)*d,y:H/2+Math.sin(a)*d,r:boss?24:12,hp:boss?180+level*35:25+level*7, max:boss?180+level*35:25+level*7,atk:boss?15:5+zone*2,boss};
+e.x=Math.max(15,Math.min(W-15,e.x));e.y=Math.max(15,Math.min(H-15,e.y));
+enemies.push(e);if(boss)bossAlive=true;
 }
-function spawnEnemy(){
-let boss=wave%5===0&&monsters.length===0;
-monsters.push({
-x:30+Math.random()*540,y:30+Math.random()*160,
-hp:boss?120:25+wave*5,
-max:boss?120:25+wave*5,
-speed:boss?22:30+wave*2,
-boss
+function hit(e,damage){
+e.hp-=damage;
+particles.push({x:e.x,y:e.y,t:20,text:"-"+damage});
+if(e.hp<=0){
+enemies=enemies.filter(x=>x!==e);gold+=e.boss?100:5+zone*3;xp+=e.boss?70:10+zone*3;
+if(e.boss){bossAlive=false;show("🏆 Hạ Boss thành công! +100 vàng");}
+while(xp>=need){xp-=need;level++;need=Math.floor(need*1.4);player.atk+=2;player.hpMax+=8;player.hp=player.hpMax;$("upgrade").style.display="flex";running=false;}
+updateUI();save();
+}
+}
+function attack(){
+if(!running||attackTimer>0)return;
+attackTimer=300;
+let target=enemies.sort((a,b)=>Math.hypot(a.x-player.x,a.y-player.y)-Math.hypot(b.x-player.x,b.y-player.y))[0];
+if(target&&Math.hypot(target.x-player.x,target.y-player.y)<100){
+hit(target,player.atk+(hero.name==="Kiếm Sĩ"?3:0));
+}else show("Không có quái vật trong tầm!");
+}
+function skill(){
+if(!running||skillTimer>0)return;
+skillTimer=4500;
+let range=hero.name==="Pháp Sư"?145:hero.name==="Hiệp Sĩ"?95:120;
+let damage=player.atk*2.5;
+enemies.slice().forEach(e=>{if(Math.hypot(e.x-player.x,e.y-player.y)<range)hit(e,Math.floor(damage))});
+particles.push({x:player.x,y:player.y,t:25,text:"✨"});
+show("✨ KỸ NĂNG!");
+}
+$("attack").onclick=attack;$("skill").onclick=skill;
+document.querySelectorAll("[data-up]").forEach(b=>b.onclick=()=>{
+let u=b.dataset.up;
+if(u==="atk")player.atk+=5;
+if(u==="hp"){player.hpMax+=25;player.hp=player.hpMax}
+if(u==="speed")player.speed+=.25;
+$("upgrade").style.display="none";running=true;updateUI();save();
 });
-}
-function collect(x,y){
-relics.push({x,y});
-}
-function update(dt){
-if(!running)return;
-let dx=Number(move.right)-Number(move.left);
-let dy=Number(move.down)-Number(move.up);
-let len=Math.hypot(dx,dy)||1;
-hero.x=Math.max(15,Math.min(585,hero.x+dx/len*155*dt));
-hero.y=Math.max(15,Math.min(345,hero.y+dy/len*155*dt));
-
-spawn-=dt;
-if(spawn<=0&&monsters.length<10){
-spawnEnemy();
-spawn=Math.max(.65,2-wave*.08);
-}
-attack-=dt;
-if(attack<=0&&monsters.length){
-let target=monsters.reduce((a,b)=>
-Math.hypot(a.x-hero.x,a.y-hero.y)<
-Math.hypot(b.x-hero.x,b.y-hero.y)?a:b);
-if(Math.hypot(target.x-hero.x,target.y-hero.y)<260){
-target.hp-=hero.atk;
-attack=.5;
-}
-}
-monsters.forEach(m=>{
-let d=Math.hypot(300-m.x,390-m.y)||1;
-if(d>20){
-m.x+=(300-m.x)/d*m.speed*dt;
-m.y+=(390-m.y)/d*m.speed*dt;
-}else base-=8*dt;
+document.querySelectorAll("[data-zone]").forEach(b=>b.onclick=()=>{
+if(!player)return;
+zone=Number(b.dataset.zone);enemies=[];bossAlive=false;player.x=W/2;player.y=H/2;
+show("Đã đến "+zones[zone].name);updateUI();save();
 });
-monsters=monsters.filter(m=>{
-if(m.hp<=0){
-collect(m.x,m.y);
-kills++;
-if(kills%5===0){wave++;message("Đợt quái "+wave+" xuất hiện!");}
-return false;
+$("boss").onclick=()=>{if(!running||bossAlive)return;spawn(true);show("👹 BOSS XUẤT HIỆN!");};
+function show(t){$("message").textContent=t;setTimeout(()=>{if($("message").textContent===t)$("message").textContent=""},1300)}
+function moveStick(e){
+let r=$("stick").getBoundingClientRect(),x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2;
+let len=Math.hypot(x,y),max=35;if(len>max){x=x/len*max;y=y/len*max}
+$("knob").style.transform=`translate(${x}px,${y}px)`;
+keys.x=x/max;keys.y=y/max;
 }
-return true;
-});
-relics=relics.filter(r=>{
-if(Math.hypot(hero.x-r.x,hero.y-r.y)<25){
-gold++;shards++;return false;
-}
-return true;
-});
-skillTime=Math.max(0,skillTime-dt);
-if(base<=0){
-base=0;running=false;gameOver=true;
-message("Thánh Địa thất thủ! Hãy chơi lại.");
-}
-updateUI();
-}
+$("stick").addEventListener("pointerdown",e=>{joystick=true;joyId=e.pointerId;$("stick").setPointerCapture(e.pointerId);moveStick(e)});
+$("stick").addEventListener("pointermove",e=>{if(joystick&&e.pointerId===joyId)moveStick(e)});
+function stopStick(){joystick=false;keys.x=keys.y=0;$("knob").style.transform="translate(0,0)"}
+$("stick").addEventListener("pointerup",stopStick);$("stick").addEventListener("pointercancel",stopStick);
+window.addEventListener("keydown",e=>{if(e.key==="ArrowLeft"||e.key==="a")keys.x=-1;if(e.key==="ArrowRight"||e.key==="d")keys.x=1;if(e.key==="ArrowUp"||e.key==="w")keys.y=-1;if(e.key==="ArrowDown"||e.key==="s")keys.y=1;if(e.key===" ")attack()});
+window.addEventListener("keyup",e=>{if(["ArrowLeft","ArrowRight","a","d"].includes(e.key))keys.x=0;if(["ArrowUp","ArrowDown","w","s"].includes(e.key))keys.y=0});
 function draw(){
-ctx.fillStyle="#17283a";
-ctx.fillRect(0,0,600,430);
-
-ctx.strokeStyle="#253b50";
-for(let x=0;x<600;x+=30){
-ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,430);ctx.stroke();
-}
-for(let y=0;y<430;y+=30){
-ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(600,y);ctx.stroke();
-}
-
-// Thánh địa
-ctx.fillStyle="#bd914a";
-ctx.fillRect(220,365,160,45);
-ctx.fillStyle="#fff0bb";
-ctx.font="bold 15px Arial";
-ctx.textAlign="center";
-ctx.fillText("✧ THÁNH ĐỊA ✧",300,392);
-ctx.fillStyle="#572e37";
-ctx.fillRect(220,414,160,7);
-ctx.fillStyle="#53d58b";
-ctx.fillRect(220,414,160*base/100,7);
-
-// Cổ vật
-relics.forEach(r=>{
-ctx.fillStyle="#51e5f0";
-ctx.beginPath();ctx.arc(r.x,r.y,8,0,Math.PI*2);ctx.fill();
-ctx.fillStyle="white";ctx.fillText("✦",r.x,r.y+4);
+ctx.fillStyle=zones[zone].bg;ctx.fillRect(0,0,W,H);
+ctx.strokeStyle="#ffffff13";ctx.lineWidth=1;
+for(let x=0;x<W;x+=32){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke()}
+for(let y=0;y<H;y+=32){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke()}
+for(let i=0;i<12;i++){let x=(i*97+31)%W,y=(i*137+53)%H;ctx.fillStyle="#ffffff12";ctx.fillRect(x,y,5,5)}
+if(!player)return;
+enemies.forEach(e=>{
+ctx.font=(e.boss?30:23)+"px serif";ctx.textAlign="center";ctx.fillText(e.boss?zones[zone].boss:zones[zone].enemy,e.x,e.y+8);
+ctx.fillStyle="#211c28";ctx.fillRect(e.x-17,e.y-23,34,5);
+ctx.fillStyle="#e34e58";ctx.fillRect(e.x-17,e.y-23,34*Math.max(0,e.hp/e.max),5);
 });
-
-// Quái vật
-monsters.forEach(m=>{
-ctx.fillStyle=m.boss?"#a52d51":"#98536b";
-ctx.beginPath();ctx.arc(m.x,m.y,m.boss?20:13,0,Math.PI*2);ctx.fill();
-ctx.fillStyle="#fff";
-ctx.fillText(m.boss?"♛":"◆",m.x,m.y+5);
-ctx.fillStyle="#402d3b";ctx.fillRect(m.x-18,m.y-27,36,5);
-ctx.fillStyle="#ff5368";
-ctx.fillRect(m.x-18,m.y-27,36*Math.max(0,m.hp/m.max),5);
+ctx.font="26px serif";ctx.textAlign="center";ctx.fillText(hero.emoji,player.x,player.y+9);
+ctx.fillStyle=hero.color;ctx.fillRect(player.x-8,player.y+12,16,3);
+particles.forEach(p=>{ctx.fillStyle="#fff5a5";ctx.font="12px monospace";ctx.fillText(p.text,p.x,p.y-p.t);});
+}
+function loop(now){
+let dt=Math.min(40,now-last);last=now;
+if(running&&player){
+let len=Math.hypot(keys.x,keys.y)||1;
+player.x+=keys.x/len*player.speed*dt/16;
+player.y+=keys.y/len*player.speed*dt/16;
+player.x=Math.max(12,Math.min(W-12,player.x));player.y=Math.max(12,Math.min(H-12,player.y));
+attackTimer=Math.max(0,attackTimer-dt);skillTimer=Math.max(0,skillTimer-dt);
+spawnTimer+=dt;
+if(spawnTimer>2200&&enemies.filter(e=>!e.boss).length<7){spawn();spawnTimer=0}
+enemies.forEach(e=>{
+let dx=player.x-e.x,dy=player.y-e.y,d=Math.hypot(dx,dy)||1;
+if(d>25){e.x+=dx/d*(e.boss?0.65:0.85)*dt/16;e.y+=dy/d*(e.boss?0.65:0.85)*dt/16}
+else if(Math.random()<.025){player.hp-=e.atk;if(player.hp<=0){player.hp=player.hpMax*.5;gold=Math.max(0,gold-10);enemies=[];bossAlive=false;player.x=W/2;player.y=H/2;show("Bạn đã hồi sinh! Mất 10 vàng.");save()}}
 });
-
-// Nhân vật
-ctx.fillStyle="#54b9fa";
-ctx.beginPath();ctx.arc(hero.x,hero.y,15,0,Math.PI*2);ctx.fill();
-ctx.fillStyle="white";
-ctx.font="bold 20px Arial";
-ctx.fillText("⚔",hero.x,hero.y+7);
-ctx.font="12px Arial";
-ctx.fillText("HERO",hero.x,hero.y+30);
-
-if(skillTime>0){
-ctx.strokeStyle="#65eaff";
-ctx.lineWidth=4;
-ctx.beginPath();ctx.arc(hero.x,hero.y,65,0,Math.PI*2);ctx.stroke();
+particles.forEach(p=>p.t--);particles=particles.filter(p=>p.t>0);
+updateUI();
 }
-if(!running){
-ctx.fillStyle="#0009";ctx.fillRect(0,0,600,430);
-ctx.fillStyle="white";ctx.font="bold 25px Arial";
-ctx.fillText(gameOver?"GAME OVER":"HEAVEN'S LEGACY",300,205);
+draw();requestAnimationFrame(loop);
 }
-}
-function loop(t){
-let dt=Math.min((t-(loop.last||t))/1000,.04);
-loop.last=t;
-update(dt);draw();
 requestAnimationFrame(loop);
-}
-document.querySelectorAll("[data-move]").forEach(b=>{
-let k=b.dataset.move;
-b.addEventListener("pointerdown",e=>{e.preventDefault();move[k]=true;});
-["pointerup","pointercancel","pointerleave"].forEach(ev=>
-b.addEventListener(ev,()=>move[k]=false));
-});
-document.addEventListener("keydown",e=>{
-let k={ArrowUp:"up",ArrowDown:"down",ArrowLeft:"left",ArrowRight:"right"}[e.key];
-if(k)move[k]=true;
-});
-document.addEventListener("keyup",e=>{
-let k={ArrowUp:"up",ArrowDown:"down",ArrowLeft:"left",ArrowRight:"right"}[e.key];
-if(k)move[k]=false;
-});
-$("start").onclick=start;
-$("skill").onclick=()=>{
-if(!running||skillTime>0)return;
-skillTime=5;
-monsters.forEach(m=>m.hp-=hero.atk*3);
-monsters=monsters.filter(m=>{
-if(m.hp<=0){collect(m.x,m.y);kills++;return false;}
-return true;
-});
-message("✨ CỔ VẬT BÙNG NỔ!");
-updateUI();
-};
-$("merge").onclick=()=>{
-if(shards<3||!running)return;
-shards-=3;hero.atk+=8;
-message("Hợp nhất thành công! ATK +8");
-updateUI();
-};
-$("upgrade").onclick=()=>{
-if(gold<10||!running)return;
-gold-=10;hero.atk+=5;
-hero.hp=Math.min(100,hero.hp+20);
-message("Nâng cấp thành công!");
-updateUI();
-};
-updateUI();requestAnimationFrame(loop);
+window.addEventListener("beforeunload",save);
 </script>
 </body>
 </html>
+
